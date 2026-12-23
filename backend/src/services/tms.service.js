@@ -49,11 +49,45 @@ async function checkPincodeServiceability(pincode) {
   return response.data;
 }
 
+async function scheduleReattempt(awb, reattemptData) {
+  const response = await tmsClient.post(
+    `/v1/shipments/${awb}/reattempt`,
+    reattemptData
+  );
+
+  return response.data;
+}
+
+
+async function updateShipmentAddress(awb, addressData) {
+  const response = await tmsClient.post(
+    `/v1/shipments/${awb}/address`, 
+    addressData
+  );
+
+  return response.data;
+}
+
+
+async function updatePaymentMode(awb, paymentData) {
+  const response = await tmsClient.post(
+    `/v1/shipments/${awb}/payment-mode`,
+    paymentData
+  );
+
+  return response.data;
+}
+
+
+
 
 module.exports = {
   getNdrs,
   getNdrByAwb,
   getAllNdrs,
   getShipmentByAwb,
-  checkPincodeServiceability
+  checkPincodeServiceability,
+  scheduleReattempt, 
+  updateShipmentAddress,
+  updatePaymentMode
 };   

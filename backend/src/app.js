@@ -3,6 +3,9 @@ const healthRoutes = require('./routes/health.routes');
 const ndrRoutes = require('./routes/ndr.routes');
 const shipmentRoutes = require('./routes/shipment.routes');
 const pincodeRoutes = require('./routes/pincode.routes');
+const reattemptRoutes = require('./routes/reattempt.routes');
+const adressRoutes = require('./routes/address.routes');
+const paymentRoutes = require('./routes/payment.routes');
 
 const app = express();
 
@@ -13,5 +16,8 @@ app.use('/api/health', healthRoutes);
 app.use('/api/ndr', ndrRoutes);
 app.use('/api/shipments', shipmentRoutes);
 app.use('/api/pincodes', pincodeRoutes);
+app.use('/api/reattempt', reattemptRoutes);
+app.use('/api/address', adressRoutes);
+app.use('/api/payment', paymentRoutes);
 
 module.exports = app;
