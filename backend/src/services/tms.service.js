@@ -88,6 +88,14 @@ async function initiateRTO(awb, rtoData) {
   return response.data;
 }
 
+async function optOutShipment(awb) {
+  const response = await tmsClient.post(
+    `/v1/shipments/${awb}/opt-out`,
+    {}
+  );
+
+  return response.data;
+}
 
 module.exports = {
   getNdrs,
@@ -99,4 +107,5 @@ module.exports = {
   updateShipmentAddress,
   updatePaymentMode,
   initiateRTO,
+  optOutShipment
 };   
