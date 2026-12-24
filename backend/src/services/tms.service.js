@@ -12,11 +12,12 @@ async function getNdrs(page = 1, perPage = 50) {
   return response.data;
 }
 
-async function getNdrByAwb(awb) {
+async function getNdrByAwb(awb, apiKey) {
   const response = await tmsClient.get('/v1/ndr', {
-    params: {
-      awb
-    }
+    params: { awb },
+    headers: apiKey
+      ? { Authorization: `Bearer ${apiKey}` }
+      : {}
   });
 
   return response.data;
