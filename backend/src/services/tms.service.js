@@ -79,6 +79,14 @@ async function updatePaymentMode(awb, paymentData) {
 }
 
 
+async function initiateRTO(awb, rtoData) {
+  const response = await tmsClient.post(
+    `/v1/shipments/${awb}/rto`,
+    rtoData
+  );
+
+  return response.data;
+}
 
 
 module.exports = {
@@ -89,5 +97,6 @@ module.exports = {
   checkPincodeServiceability,
   scheduleReattempt, 
   updateShipmentAddress,
-  updatePaymentMode
+  updatePaymentMode,
+  initiateRTO,
 };   

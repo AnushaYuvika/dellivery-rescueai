@@ -6,6 +6,7 @@ const pincodeRoutes = require('./routes/pincode.routes');
 const reattemptRoutes = require('./routes/reattempt.routes');
 const adressRoutes = require('./routes/address.routes');
 const paymentRoutes = require('./routes/payment.routes');
+const rtoRoutes = require('./routes/rto.routes');
 
 const app = express();
 
@@ -19,5 +20,6 @@ app.use('/api/pincodes', pincodeRoutes);
 app.use('/api/reattempt', reattemptRoutes);
 app.use('/api/address', adressRoutes);
 app.use('/api/payment', paymentRoutes);
+app.use('/api/rto', rtoRoutes);
 
 module.exports = app;

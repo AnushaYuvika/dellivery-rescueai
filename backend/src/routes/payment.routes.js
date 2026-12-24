@@ -23,7 +23,7 @@ router.post('/:awb', async (req, res) => {
   } catch (error) {
     res.status(error.response?.status || 500).json({
       success: false,
-      message: ' Failed to update payment mode',
+      message: 'Failed to update payment mode',
       error: error.response?.data || error.message
     });
   }
