@@ -3,27 +3,31 @@ const healthRoutes = require('./routes/health.routes');
 const ndrRoutes = require('./routes/ndr.routes');
 const shipmentRoutes = require('./routes/shipment.routes');
 const pincodeRoutes = require('./routes/pincode.routes');
-const reattemptRoutes = require('./routes/reattempt.routes');
-const adressRoutes = require('./routes/address.routes');
+const reattemptRoutes = require('./routes/reattempt.routes'); 
+const addressRoutes = require('./routes/address.routes');
 const paymentRoutes = require('./routes/payment.routes');
 const rtoRoutes = require('./routes/rto.routes');
 const optoutRoutes = require('./routes/optout.routes');
 const webhookRoutes = require('./routes/webhook.routes');
-
+const evalRoutes = require('./routes/eval.routes');
+const opsRoutes = require('./routes/ops.routes');
 const app = express();
-
-app.use(express.json());
-
-// Health route
+app.use(express.json({ limit: '1mb' }));
 app.use('/api/health', healthRoutes);
 app.use('/api/ndr', ndrRoutes);
 app.use('/api/shipments', shipmentRoutes);
 app.use('/api/pincodes', pincodeRoutes);
 app.use('/api/reattempt', reattemptRoutes);
-app.use('/api/address', adressRoutes);
+app.use('/api/address', addressRoutes);
 app.use('/api/payment', paymentRoutes);
 app.use('/api/rto', rtoRoutes);
 app.use('/api/optout', optoutRoutes);
 app.use('/api/webhooks', webhookRoutes);
-
+if (process.env.ENABLE_EVAL_ENDPOINTS !== 'false') app.use('/api/eval', evalRoutes);
+app.use('/api/ops', opsRoutes);
+app.use((req, res) => res.status(404).json({ success: false, message: 'Route not found' }));
+app.use((error, req, res, next) => {
+  console.error('Unhandled API error:', error.message);
+  res.status(500).json({ success: false, message: 'Internal server error' });
+});
 module.exports = app;
