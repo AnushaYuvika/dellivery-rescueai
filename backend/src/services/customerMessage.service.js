@@ -1,4 +1,3 @@
-
 const mongoose = require('mongoose');
 
 const Conversation = require('../models/conversation.model');

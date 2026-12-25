@@ -28,4 +28,6 @@ function extractDeliveryDetails(message) {
   if (city) details.city = city[1].trim();
   return details;
 }
+
+
 module.exports = { extractDeliveryDetails };
