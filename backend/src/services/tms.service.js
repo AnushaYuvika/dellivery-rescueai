@@ -1,12 +1,15 @@
 const tmsClient = require('../config/tmsClient');
 
-async function getNdrs(page = 1, perPage = 50) {
+async function getNdrs(page = 1, perPage = 50, apiKey) {
   const response = await tmsClient.get('/v1/ndr', {
     params: {
       status: 'open',
       page: page,
       per_page: perPage
-    }
+    },
+    headers: apiKey
+      ? { Authorization: `Bearer ${apiKey}` }
+      : {}
   });
 
   return response.data;
@@ -23,12 +26,12 @@ async function getNdrByAwb(awb, apiKey) {
   return response.data;
 }
 
-async function getAllNdrs() {
+async function getAllNdrs(apiKey) {
   let page = 1;
   let allNdrs = [];
 
   while (page !== null) {
-    const response = await getNdrs(page);
+    const response = await getNdrs(page, 50, apiKey);
 
     allNdrs.push(...response.data);
 

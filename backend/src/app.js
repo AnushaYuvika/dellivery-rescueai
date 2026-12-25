@@ -8,6 +8,7 @@ const adressRoutes = require('./routes/address.routes');
 const paymentRoutes = require('./routes/payment.routes');
 const rtoRoutes = require('./routes/rto.routes');
 const optoutRoutes = require('./routes/optout.routes');
+const webhookRoutes = require('./routes/webhook.routes');
 
 const app = express();
 
@@ -23,5 +24,6 @@ app.use('/api/address', adressRoutes);
 app.use('/api/payment', paymentRoutes);
 app.use('/api/rto', rtoRoutes);
 app.use('/api/optout', optoutRoutes);
+app.use('/api/webhooks', webhookRoutes);
 
 module.exports = app;
