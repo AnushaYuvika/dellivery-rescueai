@@ -12,6 +12,7 @@ const optoutRoutes = require('./routes/optout.routes');
 const webhookRoutes = require('./routes/webhook.routes');
 const evalRoutes = require('./routes/eval.routes');
 const opsRoutes = require('./routes/ops.routes');
+const voiceRoutes = require('./routes/voice.routes');
 
 const app = express();
 
@@ -50,6 +51,7 @@ app.use((error, req, res, next) => {
   console.error('Unhandled API error:', error.message);
   res.status(500).json({ success: false, message: 'Internal server error' });
 });
+app.use('/api/voice', voiceRoutes);
 
 
 module.exports = app;

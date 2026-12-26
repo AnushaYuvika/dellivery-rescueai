@@ -98,6 +98,42 @@ const conversationSchema = new mongoose.Schema({
       enum: ['RTO_CONFIRMATION', null],
       default: null
     }
+  },
+  voiceCallSid: {
+    type: String,
+    default: null,
+  },
+
+  voiceCallStatus: {
+    type: String,
+    enum: [
+      'queued',
+      'initiated',
+      'ringing',
+      'in-progress',
+      'completed',
+      'busy',
+      'failed',
+      'no-answer',
+      'canceled',
+      'unknown',
+    ],
+    default: null,
+  },
+
+  voiceCallDuration: {
+    type: Number,
+    default: 0,
+  },
+
+  voiceCallAttemptedAt: {
+    type: Date,
+    default: null,
+  },
+
+  voiceCallUpdatedAt: {
+    type: Date,
+    default: null,
   }
 
 }, {
