@@ -1,4 +1,5 @@
 const express = require('express');
+const cors = require('cors');
 const healthRoutes = require('./routes/health.routes');
 const ndrRoutes = require('./routes/ndr.routes');
 const shipmentRoutes = require('./routes/shipment.routes');
@@ -13,6 +14,14 @@ const evalRoutes = require('./routes/eval.routes');
 const opsRoutes = require('./routes/ops.routes');
 
 const app = express();
+
+app.use(cors({
+  origin: [
+    'https://dellivery-rescueai.vercel.app',
+    'http://localhost:5173'
+  ],
+  allowedHeaders: ['Content-Type', 'Authorization', 'x-ops-api-key']
+}));
 
 app.use(express.json({ limit: '1mb' }));
 
