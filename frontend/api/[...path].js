@@ -1,7 +1,7 @@
 
 const BACKEND_URL = 'https://dellivery-rescueai.onrender.com';
 
-module.exports = async (req, res) => {
+export default async function handler(req, res) {
   try {
     const targetUrl = new URL(req.url, BACKEND_URL);
 
@@ -11,7 +11,7 @@ module.exports = async (req, res) => {
     delete headers.connection;
     delete headers['content-length'];
 
-    // Keep the Ops API key on the server.
+    // Attach secret key only to Ops API requests.
     if (targetUrl.pathname.startsWith('/api/ops')) {
       if (!process.env.OPS_API_KEY) {
         return res.status(500).json({
@@ -49,13 +49,19 @@ module.exports = async (req, res) => {
 
     response.headers.forEach((value, key) => {
       if (
-        !['content-length', 'content-encoding', 'transfer-encoding', 'connection'].includes(key.toLowerCase())
+        ![
+          'content-length',
+          'content-encoding',
+          'transfer-encoding',
+          'connection'
+        ].includes(key.toLowerCase())
       ) {
         res.setHeader(key, value);
       }
     });
 
     return res.send(responseBody);
+
   } catch (error) {
     console.error('Backend proxy error:', error.message);
 
@@ -64,9 +70,9 @@ module.exports = async (req, res) => {
       message: 'Unable to connect to backend'
     });
   }
-};
+}
 
-module.exports.config = {
+export const config = {
   api: {
     bodyParser: false
   }
