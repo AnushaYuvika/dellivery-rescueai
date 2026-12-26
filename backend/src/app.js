@@ -16,10 +16,16 @@ const opsRoutes = require('./routes/ops.routes');
 const app = express();
 
 app.use(cors({
-  origin: [
-    'https://dellivery-rescueai.vercel.app',
-    'http://localhost:5173'
-  ],
+  origin: (origin, callback) => {
+    if (
+      !origin ||
+      origin === 'http://localhost:5173' ||
+      /^https:\/\/[a-z0-9-]+\.vercel\.app$/.test(origin)
+    ) {
+      return callback(null, true);
+    }
+    return callback(new Error('Not allowed by CORS'));
+  },
   allowedHeaders: ['Content-Type', 'Authorization', 'x-ops-api-key']
 }));
 
