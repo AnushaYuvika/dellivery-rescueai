@@ -12,7 +12,11 @@ const messageSchema = new mongoose.Schema(
       enum: ["CUSTOMER", "AGENT", "SYSTEM"],
       required: true,
     },
-    text: { type: String, required: true, trim: true },
+    text: { 
+      type: String, 
+      required: true, 
+      trim: true 
+    },
     kind: {
       type: String,
       enum: ["MESSAGE", "REMINDER", "HANDOFF"],

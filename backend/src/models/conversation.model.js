@@ -26,8 +26,9 @@ const conversationSchema = new mongoose.Schema({
 
   language: {
     type: String,
+    enum: ['English', 'Hindi', 'Hinglish', 'Tamil'],
     default: 'English'
-  },
+},
 
   optedOut: {
     type: Boolean,
@@ -39,13 +40,25 @@ const conversationSchema = new mongoose.Schema({
     default: null
   },
 
-  lastMessageAt: { type: Date, default: Date.now },
+  lastMessageAt: { 
+    type: Date, 
+    default: Date.now 
+  },
 
-  reminderSentAt: { type: Date, default: null },
+  reminderSentAt: { 
+    type: Date, 
+    default: null 
+  },
 
-  handedOffAt: { type: Date, default: null },
+  handedOffAt: { 
+    type: Date, 
+    default: null 
+  },
 
-  handoffReason: { type: String, default: null },
+  handoffReason: { 
+    type: String, 
+    default: null 
+  },
 
   context: {
 

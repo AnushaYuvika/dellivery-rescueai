@@ -39,9 +39,27 @@ async function getOpsMetrics(req, res) {
         resolution: { $in: ["DELIVERY_RESCHEDULED", "ADDRESS_UPDATED"] },
       }),
     ]);
+  const resolvedDocs = await Conversation.find(
+    { status: "RESOLVED" },
+    { createdAt: 1, updatedAt: 1 },
+  ).lean();
+  const avgResolutionMinutes = resolvedDocs.length
+    ? Number(
+        (
+          resolvedDocs.reduce(
+            (sum, c) => sum + (new Date(c.updatedAt) - new Date(c.createdAt)),
+            0,
+          ) /
+          resolvedDocs.length /
+          60000
+        ).toFixed(1),
+      )
+    : 0;
   return res.json({
     success: true,
     data: {
+      contacted: total,
+      avgResolutionMinutes,
       total,
       active,
       resolved,

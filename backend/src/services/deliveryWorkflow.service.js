@@ -1,5 +1,6 @@
 const { detectIntent } = require('./intentDetection.service');
 const { extractDeliveryDetails } = require('./messageExtraction.service');
+const { analyzeMessage } = require('./llm.service');
 const { updateConversationContext } = require('./conversationContext.service');
 
 const {
@@ -126,10 +127,34 @@ async function processDeliveryMessage(conversation, message, apiKey) {
 
   const normalizedMessage = normalizeMessage(message);
 
+  // Rule-based detection is the safe fallback; the LLM refines it when available.
   const detected = detectIntent(message);
   let intent = typeof detected === 'string' ? detected : detected.intent;
+  const regexDetails = extractDeliveryDetails(message);
+  let extractedDetails = regexDetails;
+  let ai = null;
 
-  const extractedDetails = extractDeliveryDetails(message);
+  // STOP / opt-out is always handled deterministically, never by the model.
+  if (intent !== 'OPT_OUT') {
+    ai = await analyzeMessage(message, {
+      pendingAction: (conversation.context || {}).pendingAction || null
+    });
+    if (ai) {
+      if (ai.intent && ai.intent !== 'UNKNOWN') intent = ai.intent;
+      extractedDetails = {
+        date: ai.details.date || regexDetails.date,
+        slot: ai.details.slot || regexDetails.slot,
+        line1: ai.details.line1 || regexDetails.line1,
+        landmark: ai.details.landmark || regexDetails.landmark,
+        city: ai.details.city || regexDetails.city,
+        pincode: regexDetails.pincode || ai.details.pincode
+      };
+      // Reply in the language the customer is actually writing in.
+      if (ai.language && ai.language !== conversation.language) {
+        conversation.language = ai.language;
+      }
+    }
+  }
 
   // Treat short replies (e.g. 'morning' or a pincode) as continuation
   // of the active collection step instead of asking the customer to repeat.
@@ -202,7 +227,7 @@ async function processDeliveryMessage(conversation, message, apiKey) {
 
   if (conversation.context.pendingAction === 'RTO_CONFIRMATION') {
 
-    if (isAffirmative(message)) {
+    if (isAffirmative(message) || ai?.confirmation === 'YES') {
 
       await initiateRTO(
         awb,
@@ -224,7 +249,7 @@ async function processDeliveryMessage(conversation, message, apiKey) {
       };
     }
 
-    if (isNegative(message)) {
+    if (isNegative(message) || ai?.confirmation === 'NO') {
 
       conversation.context.pendingAction = null;
 

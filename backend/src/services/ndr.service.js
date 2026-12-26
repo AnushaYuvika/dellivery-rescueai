@@ -52,7 +52,7 @@ async function syncNdrByAwb(awb, apiKey) {
   return NDR.findOneAndUpdate(
     { ndrId: String(id) },
     { $set: mapNdr(ndr) },
-    { new: true, upsert: true, runValidators: true },
+    { returnDocument: 'after' , upsert: true, runValidators: true },
   );
 }
 
