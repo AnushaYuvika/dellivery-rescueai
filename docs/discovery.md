@@ -1,140 +1,96 @@
-# Dellivery RescueAI – Discovery & Scope Document
+# Dellivery RescueAI – Discovery & Scope
+
+**Challenge:** Dellivery NDR Rescue | **Role:** Forward Deployed Engineer
 
 ## 1. Project Background
 
-Dellivery supports delivery operations for approximately 2,000 D2C brands. Failed delivery attempts create Non-Delivery Reports (NDRs), which may eventually result in Return-to-Origin (RTO).
+Dellivery supports approximately 2,000 D2C brands. Failed delivery attempts generate Non-Delivery Reports (NDRs), which can eventually lead to Return-to-Origin (RTO). Common reasons include unreachable customers, incorrect addresses, delivery rescheduling requests, order refusal, and COD payment issues.
 
-Common reasons include:
-- Customer not reachable.
-- Incorrect or incomplete address.
-- Customer requesting another delivery date.
-- Customer refusing the order.
-- Customer not ready with COD payment.
-
-The existing manual calling process requires significant operations-team involvement and makes it difficult to resolve a large number of failed deliveries efficiently.
-
-**Proposed solution:** Dellivery RescueAI automates customer communication, identifies delivery failure reasons, collects required information, and performs appropriate delivery recovery actions through TMS integration.
+**Proposed solution:** Dellivery RescueAI automates multilingual customer conversations, collects delivery-related information, and performs appropriate recovery actions through TMS integration, reducing manual operational effort and avoidable RTO.
 
 ## 2. Users and Stakeholders
 
-| User | Responsibility / Need |
+| User | Primary Need |
 |---|---|
-| Customers | Explain delivery problems and request a resolution. |
-| Operations Team | Monitor NDR cases and track recovery progress. |
-| Human Support Agents | Take over conversations that require manual intervention. |
-| Brand / Business Teams | Reduce failed deliveries and associated RTO costs. |
-| Delivery Operations | Receive valid shipment updates and reattempt instructions. |
+| Customers | Resolve delivery issues and communicate preferences. |
+| Operations Team | Monitor NDRs, recovery progress, and exceptions. |
+| Support Agents | Take over unresolved conversations. |
+| Brand Teams | Reduce RTO and delivery-related costs. |
+| Delivery Operations | Receive accurate shipment updates. |
 
 ## 3. Existing Process and Challenges
 
-The current process involves operations teams manually contacting customers after failed delivery attempts.
-
-This creates several challenges:
-
-1. Repeated manual calls consume operational time.
-2. Customers may communicate in different languages.
-3. Incomplete addresses and missing landmarks delay resolution.
-4. Delivery preferences must be communicated back to the TMS.
-5. Delayed responses can result in avoidable RTO.
-
-The solution should reduce manual intervention while keeping shipment updates consistent with the TMS.
+The current process relies on manual customer calls after failed delivery attempts. This creates operational overhead, language barriers, incomplete address information, delayed responses, and inconsistent communication of customer preferences back to the TMS.
 
 ## 4. Proposed Workflow
 
-1. **NDR Detection:** Retrieve failed delivery records through TMS polling and webhook events.
-2. **Conversation Initiation:** Start a customer conversation using the relevant shipment information.
-3. **Intent Detection:** Identify whether the customer wants a reattempt, address correction, prepaid conversion, or another resolution.
-4. **Information Collection:** Collect delivery date, time slot, address, landmark, and other required information.
-5. **Validation:** Validate delivery dates, address details, and pincode serviceability where applicable.
-6. **Action Execution:** Perform the appropriate operation through the TMS API.
-7. **Confirmation:** Confirm the outcome to the customer only after the required operation succeeds.
-8. **Operations Monitoring:** Display shipment information, conversation history, status, and operational actions in the dashboard.
+1. **NDR Detection:** Retrieve failed delivery records through TMS polling or webhooks.
+2. **Conversation Initiation:** Start a conversation based on shipment details and failure reason.
+3. **Intent Detection:** Identify rescheduling, address correction, prepaid conversion, refusal, or other requests.
+4. **Information Collection:** Collect dates, delivery slots, corrected addresses, landmarks, and required details.
+5. **Validation:** Validate delivery information and pincode serviceability.
+6. **TMS Write-back:** Execute the appropriate shipment update with retry and idempotency controls.
+7. **Confirmation:** Confirm successful actions to customers and record conversation events.
+8. **Operations Monitoring:** Display shipment status, conversation history, metrics, and human handoff options.
 
 ## 5. Success Metrics
 
-The challenge brief identifies the following pilot targets:
+The following are proposed pilot targets from the challenge brief, not measured results from the current implementation.
 
-| Metric | Target |
+| Metric | Proposed Target |
 |---|---:|
 | RTO rate | Reduce from 31% to below 24% |
 | Reattempt success rate | Above 70% |
 | Median resolution time | Under 2 hours |
-| Cost per rescued shipment | Target ₹10 |
+| Cost per rescued shipment | ₹10 target |
 
-These are proposed pilot targets, not measured results from the current implementation.
-
-Additional operational metrics include:
-- Total NDR cases contacted.
-- Conversations resolved.
-- Shipments rescued.
-- Manual handoff count.
-- Time taken to resolve conversations.
+Additional metrics: NDRs contacted, conversations resolved, shipments rescued, manual handoffs, and time to resolution.
 
 ## 6. Project Scope
 
-### In Scope
+**In Scope**
+- TMS integration, NDR retrieval, and shipment updates.
+- Multilingual customer conversations and intent detection.
+- Rescheduling, address correction, landmark collection, and prepaid conversion.
+- Pincode serviceability validation and RTO handling.
+- Conversation history, shipment timeline, and human handoff.
+- Operations dashboard, retries, rate limiting, pagination, and idempotency.
 
-- TMS API integration.
-- NDR retrieval using polling and webhooks.
-- Multilingual customer conversation handling.
-- Intent detection and structured information extraction.
-- Delivery reattempt scheduling.
-- Address correction and pincode serviceability checks.
-- COD-to-prepaid conversion.
-- RTO initiation and customer opt-out.
-- Conversation state and shipment timeline management.
-- Operations dashboard with shipment monitoring and manual handoff.
-- API retry, rate limiting, pagination, and idempotency handling.
-
-### Out of Scope
-
-- Full production WhatsApp Business API deployment.
-- Actual courier fleet or delivery-partner management.
-- Refund processing and discount management.
-- Payment gateway development.
+**Out of Scope**
+- Production WhatsApp Business API deployment.
+- Courier fleet management and payment gateway development.
+- Refund or discount processing.
 - Production-scale voice calling.
-- Guaranteed delivery success after reattempt scheduling.
+- Guaranteed delivery success after scheduling a reattempt.
 
 ## 7. Risks and Mitigation
 
 | Risk | Mitigation |
 |---|---|
-| TMS temporary failures | Implement retries, backoff, and error handling. |
-| TMS rate limits | Control outbound request frequency and respect Retry-After. |
-| Duplicate write operations | Use idempotency keys for supported write requests. |
-| Incorrect customer information | Validate required fields before TMS updates. |
-| Language misunderstanding | Use language-aware intent detection and clarification. |
-| Customer refuses or opts out | Respect customer decisions and stop automated communication when opted out. |
-| Sensitive customer information | Avoid exposing unnecessary PII in logs and prompts. |
-| Unresolved conversations | Provide manual handoff to the operations team. |
+| TMS failures | Retries, exponential backoff, and error handling. |
+| Rate limits | Request throttling and Retry-After handling. |
+| Duplicate updates | Idempotency keys and duplicate-action checks. |
+| Incorrect information | Validate required fields before write-back. |
+| Language misunderstanding | Language-aware processing and clarification. |
+| Opt-out or refusal | Respect STOP and customer decisions. |
+| PII exposure | Mask sensitive information in prompts and logs. |
+| Unresolved cases | Human handoff to operations agents. |
 
 ## 8. Implementation Approach
 
-The solution is developed as a modular full-stack application.
-
-- **Frontend:** React-based Operations Dashboard.
+- **Frontend:** React-based operations dashboard.
 - **Backend:** Node.js and Express REST APIs.
-- **Database:** MongoDB for NDR, shipment-related application data, and conversation records.
+- **Database:** MongoDB for shipment-related application data and conversations.
 - **Integration:** External mock TMS API for shipment retrieval and write-back.
-- **Communication workflow:** Conversation processing, intent detection, context management, and delivery action execution.
+- **AI workflow:** Groq LLM integration with rule-based fallback for intent detection and structured information extraction.
 
-The implementation prioritizes reliable shipment updates, controlled automation, and visibility for the operations team.
+The architecture separates conversation processing, business rules, TMS operations, and dashboard functionality to improve maintainability and reliability.
 
 ## 9. Rollout and Measurement Plan
 
-A pilot rollout should begin with a limited set of brands and NDR cases.
+Begin with a limited pilot across selected brands and NDR cases. During the first week, measure contact rate, customer response rate, intent accuracy by language, successful recovery actions, RTO rate against baseline, median resolution time, cost per rescued shipment, and manual handoff rate.
 
-During the first week, measure:
-- Percentage of NDR cases successfully contacted.
-- Customer response rate.
-- Intent detection accuracy by language.
-- Successful reattempt and address update rates.
-- RTO rate compared with the baseline.
-- Median time to resolution.
-- Cost per rescued shipment.
-- Manual handoff and failure rates.
-
-Results should be reviewed regularly to identify workflow gaps and improve the conversation and recovery process.
+Review failures and customer feedback regularly to improve conversation quality, recovery accuracy, and operational efficiency.
 
 ---
 
