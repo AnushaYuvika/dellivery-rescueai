@@ -488,7 +488,12 @@ function NdrShipments() {
                     />
                     <Detail
                       label="Next attempt"
-                      value={shipmentDetails.next_attempt || 'Not scheduled'}
+                      value={
+                        shipmentDetails.next_attempt &&
+                        typeof shipmentDetails.next_attempt === 'object'
+                          ? `${shipmentDetails.next_attempt.date || ''} ${shipmentDetails.next_attempt.slot || ''}`.trim()
+                          : shipmentDetails.next_attempt || 'Not scheduled'
+                      }
                     />
                     <Detail
                       label="Opted out"
